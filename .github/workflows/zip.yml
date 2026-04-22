@@ -38,6 +38,9 @@ jobs:
           # 下载的ZIP包名称
           name: build-artifact
           # 要打包的文件夹（你的构建产物目录，默认dist，可自行修改）
-          path: dist/
+          path: |
+            dist/
+            es/
+            lib/
           # 压缩格式：ZIP
           compression-level: 6
