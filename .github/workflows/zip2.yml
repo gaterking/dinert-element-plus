@@ -1,0 +1,46 @@
+# 名称：指定Commit构建并生成ZIP下载包
+name: Build Commit & Publish ZIP
+
+# 触发方式：仅手动触发（最适合指定版本构建）
+on:
+  workflow_dispatch:
+
+jobs:
+  build-zip:
+    # 完全和你原配置一致：Ubuntu最新版
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 拉取代码【关键：指定固定commit哈希】
+      - name: Checkout specific commit
+        uses: actions/checkout@v4
+        with:
+          # 你指定的固定提交ID
+          ref: c1905b06fd72a615bbac2f4400d2e64acaa6d3eb
+
+      # 2. 配置Node环境【完全和你原配置一致：18.16.0】
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18.16.0'
+          registry-url: 'https://registry.npmjs.org'
+
+      # 3. 安装依赖 + 构建【完全复刻你的原流程】
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      # 4. 上传构建产物 → 自动生成ZIP包，支持网页下载
+      - name: Upload build as ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          # 下载的ZIP包名称
+          name: build-artifact
+          # 要打包的文件夹（你的构建产物目录，默认dist，可自行修改）
+          path: |
+            dist/
+            es/
+            lib/
+          # 压缩格式：ZIP
+          compression-level: 6
